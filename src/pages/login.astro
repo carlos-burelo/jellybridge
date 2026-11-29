@@ -39,7 +39,7 @@ const error = Astro.url.searchParams.get('error');
         </div>
       )}
 
-      <form method="POST" action={`/api/auth/login?next=${encodeURIComponent(next)}`} class="flex flex-col gap-3">
+      <form id="login-form" data-next={next} class="flex flex-col gap-3" novalidate>
         <label class="flex flex-col gap-1.5">
           <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Usuario</span>
           <input
@@ -64,9 +64,11 @@ const error = Astro.url.searchParams.get('error');
             class="bg-zinc-900 border border-zinc-800 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-colors"
           />
         </label>
+        <p id="login-error" class="hidden text-sm px-4 py-3 rounded-xl border bg-red-950/30 border-red-900/50 text-red-300" role="alert"></p>
         <button
           type="submit"
-          class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors mt-1"
+          id="login-btn"
+          class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 disabled:opacity-60 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors mt-1"
         >
           Entrar
         </button>
@@ -74,6 +76,43 @@ const error = Astro.url.searchParams.get('error');
           Configura <code class="font-mono">AUTH_USERNAME</code> y <code class="font-mono">AUTH_PASSWORD</code> como variables de entorno.
         </p>
       </form>
+      <script>
+        // Login vía fetch JSON: evita el POST de formulario clásico, que los
+        // proxies (túnel + edge) pueden marcar como cross-site (403 de Astro).
+        document.getElementById('login-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const form = e.target as HTMLFormElement;
+          const btn = document.getElementById('login-btn') as HTMLButtonElement | null;
+          const errBox = document.getElementById('login-error')!;
+          const next = form.dataset.next || '/';
+          const data = new FormData(form);
+          errBox.classList.add('hidden');
+          btn && (btn.disabled = true);
+          try {
+            const res = await fetch(`/api/auth/login?next=${encodeURIComponent(next)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ username: String(data.get('username') || ''), password: String(data.get('password') || '') }),
+            });
+            if (res.status === 429) {
+              errBox.textContent = 'Demasiados intentos — espera unos minutos antes de reintentar.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            if (!res.ok) {
+              errBox.textContent = 'Usuario o contraseña incorrectos.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            location.href = next;
+          } catch {
+            errBox.textContent = 'No se pudo contactar al servidor. Reintenta.';
+            errBox.classList.remove('hidden');
+          } finally {
+            btn && (btn.disabled = false);
+          }
+        });
+      </script>
     </main>
   </body>
 </html>
