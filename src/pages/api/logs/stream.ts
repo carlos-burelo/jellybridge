@@ -12,6 +12,9 @@ export const GET: APIRoute = () => {
         try { controller.enqueue(enc.encode(payload)); } catch { /* client gone */ }
       };
 
+      // Comentario inicial: fuerza el flush de cabeceras aunque no haya logs todavía
+      send(': connected\n\n');
+
       // Send last 100 entries on connect
       for (const e of getEntries(100)) {
         send(`data: ${JSON.stringify(e)}\n\n`);

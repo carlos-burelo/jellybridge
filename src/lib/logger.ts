@@ -1,8 +1,8 @@
-import { appendFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync } from 'node:fs';
+import { getDataDir, getLogsPath } from './paths';
 
 export type LogLevel = 'info' | 'warn' | 'error' | 'debug';
-export type LogCategory = 'system' | 'mediafire' | 'download' | 'extract' | 'move' | 'sse';
+export type LogCategory = 'system' | 'mediafire' | 'megaup' | 'download' | 'extract' | 'move' | 'sse' | 'auth';
 
 export interface LogEntry {
   id: string;
@@ -13,19 +13,50 @@ export interface LogEntry {
   detail?: string;
 }
 
-const LOG_PATH = join(process.cwd(), 'data', 'logs.jsonl');
+const LOG_PATH = getLogsPath();
 const MAX_MEMORY = 500;
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // rota a logs.1.jsonl al superar 5 MB
+const HYDRATE_LINES = 300;
 
 const entries: LogEntry[] = [];
 const listeners = new Set<(e: LogEntry) => void>();
 
 let logFileReady = false;
+let hydrated = false;
 
 function ensureLogFile() {
   if (logFileReady) return;
   try {
-    mkdirSync(join(process.cwd(), 'data'), { recursive: true });
+    mkdirSync(getDataDir(), { recursive: true });
+    // Rotación simple: si el log supera el tope, se archiva y se empieza de cero
+    try {
+      if (existsSync(LOG_PATH) && statSync(LOG_PATH).size > MAX_FILE_BYTES) {
+        const rotated = LOG_PATH.replace(/\.jsonl$/, '.1.jsonl');
+        try {
+          if (existsSync(rotated)) unlinkSync(rotated);
+        } catch { /* ignore */ }
+        renameSync(LOG_PATH, rotated);
+      }
+    } catch { /* ignore */ }
     logFileReady = true;
+  } catch { /* ignore */ }
+}
+
+/** Recupera las últimas líneas del archivo para no arrancar con el visor vacío. */
+function hydrateFromFile(): void {
+  if (hydrated) return;
+  hydrated = true;
+  try {
+    if (!existsSync(LOG_PATH)) return;
+    const content = readFileSync(LOG_PATH, 'utf-8');
+    const lines = content.split('\n').filter((l) => l.trim());
+    for (const line of lines.slice(-HYDRATE_LINES)) {
+      try {
+        const e = JSON.parse(line) as LogEntry;
+        if (e && typeof e.id === 'string' && typeof e.ts === 'number') entries.push(e);
+      } catch { /* línea corrupta — se ignora */ }
+    }
+    while (entries.length > MAX_MEMORY) entries.shift();
   } catch { /* ignore */ }
 }
 
@@ -59,6 +90,7 @@ export const logger = {
 };
 
 export function getEntries(limit = 200, level?: LogLevel, category?: LogCategory): LogEntry[] {
+  hydrateFromFile();
   return entries
     .filter((e) => (!level || e.level === level) && (!category || e.category === category))
     .slice(-limit);

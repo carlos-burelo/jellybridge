@@ -21,12 +21,17 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 
-# /app/data -> host mount for settings.json
-# /tmp/jellybridge -> ephemeral temp download space
+# /app/data -> montaje persistente (ajustes + logs)
+# /tmp/jellybridge -> espacio temporal de descargas
 RUN mkdir -p /app/data /tmp/jellybridge
 
 ENV HOST=0.0.0.0
 ENV PORT=4321
+ENV DATA_DIR=/app/data
+ENV TEMP_DIR=/tmp/jellybridge
 EXPOSE 4321
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=20s \
+  CMD bun -e "fetch('http://127.0.0.1:4321/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
 
 CMD ["bun", "./dist/server/entry.mjs"]

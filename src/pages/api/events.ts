@@ -17,6 +17,9 @@ export const GET: APIRoute = () => {
         }
       };
 
+      // Comentario inicial: fuerza el flush de cabeceras aunque no haya descargas todavía
+      send(': connected\n\n');
+
       // Send current state immediately on connect
       for (const d of getAllDownloads()) {
         send(`data: ${JSON.stringify(d)}\n\n`);

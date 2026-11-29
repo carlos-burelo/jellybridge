@@ -1,26 +1,45 @@
 import type { APIRoute } from 'astro';
-import { readdirSync } from 'fs';
-import { join, resolve, normalize } from 'path';
+import { readdirSync } from 'node:fs';
+import { join, resolve, dirname, parse } from 'node:path';
+import { isAbsolutePath, getBrowseRoots, getPlatform } from '../../lib/paths';
 
-export const GET: APIRoute = ({ url }) => {
-  const raw = url.searchParams.get('path') ?? '/';
-  const target = resolve(normalize(raw));
+/**
+ * GET /api/browse?path=<absoluta>
+ * Sin `path`: devuelve las raíces (unidades en Windows, / en Linux).
+ * Con `path`: lista subdirectorios + `parent` calculado en servidor
+ * (así el cliente no lidia con separadores de cada plataforma).
+ */
+export const GET: APIRoute = async ({ url }) => {
+  const raw = url.searchParams.get('path');
 
-  // Prevent path traversal — must be absolute and stay within the container root
-  if (!target.startsWith('/')) {
-    return new Response(JSON.stringify({ error: 'Invalid path' }), { status: 400 });
+  if (!raw) {
+    return new Response(
+      JSON.stringify({ path: null, parent: null, entries: [], roots: await getBrowseRoots(), platform: getPlatform() }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   }
+
+  if (!isAbsolutePath(raw)) {
+    return new Response(JSON.stringify({ error: 'Ruta absoluta inválida' }), { status: 400 });
+  }
+
+  const target = resolve(raw);
 
   try {
     const entries = readdirSync(target, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+      .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !e.name.startsWith('$'))
       .map((e) => ({ name: e.name, path: join(target, e.name) }))
       .sort((a, b) => a.name.localeCompare(b.name));
 
-    return new Response(JSON.stringify({ path: target, entries }), {
-      headers: { 'Content-Type': 'application/json' },
-    });
+    // ¿Es raíz de filesystem? (C:\ o /) → sin padre
+    const root = parse(target).root;
+    const parent = target === root ? null : dirname(target);
+
+    return new Response(
+      JSON.stringify({ path: target, parent, entries, roots: await getBrowseRoots(), platform: getPlatform() }),
+      { headers: { 'Content-Type': 'application/json' } }
+    );
   } catch {
-    return new Response(JSON.stringify({ error: 'Cannot read directory' }), { status: 500 });
+    return new Response(JSON.stringify({ error: 'No se puede leer el directorio' }), { status: 500 });
   }
 };

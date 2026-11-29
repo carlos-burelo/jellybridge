@@ -2,46 +2,91 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 
-interface Props { title: string }
-const { title } = Astro.props;
+interface Props { title: string; scroll?: boolean }
+const { title, scroll = false } = Astro.props;
+const authEnabled = Astro.locals.authEnabled ?? true;
+
+const ICONS: Record<string, string> = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 20v-6h6v6"/>',
+  downloads: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
+  logs: '<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.89a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09A1.7 1.7 0 0 0 10.11 3V3a2 2 0 1 1 4 0v.09c0 .68.4 1.3 1 1.55.61.26 1.32.11 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09c.26.61.88 1 1.55 1H21a2 2 0 1 1 0 4h-.09c-.68 0-1.3.4-1.51 1Z"/>',
+};
 
 const nav = [
-  { href: '/', label: 'Descargar' },
-  { href: '/progress', label: 'Progreso' },
-  { href: '/logs', label: 'Logs' },
-  { href: '/settings', label: 'Ajustes' },
+  { href: '/', label: 'Panel', icon: ICONS.home },
+  { href: '/logs', label: 'Logs', icon: ICONS.logs },
+  { href: '/settings', label: 'Ajustes', icon: ICONS.settings },
 ];
+
+const current = Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="es" class="h-full bg-zinc-950 text-zinc-100 antialiased">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="JellyBridge — descarga, extrae y organiza tus archivos automáticamente" />
     <title>{title} — JellyBridge</title>
     <link rel="icon" type="image/jpeg" href="/icon.jpg" />
     <ClientRouter />
+    <script>
+      // Logout sin recargar lógica duplicada
+      document.addEventListener('click', async (e) => {
+        const btn = (e.target as HTMLElement).closest('[data-logout]');
+        if (!btn) return;
+        e.preventDefault();
+        await fetch('/api/auth/logout', { method: 'POST' });
+        location.href = '/login';
+      });
+    </script>
   </head>
-  <body class="h-full flex flex-col">
-    <header class="border-b border-zinc-800/60 px-6 py-3.5 flex items-center gap-8 bg-zinc-950/80 backdrop-blur sticky top-0 z-10">
-      <a href="/" class="flex items-center gap-2 group" transition:name="logo">
-        <img src="/icon.jpg" alt="JellyBridge" class="w-6 h-6 rounded-md object-cover" />
-        <span class="text-sm font-semibold tracking-tight text-white">JellyBridge</span>
-      </a>
-      <nav class="flex gap-1">
-        {nav.map(({ href, label }) => {
-          const active = Astro.url.pathname === href;
-          return (
-            <a
-              href={href}
-              class={`text-sm px-3 py-1.5 rounded-md transition-colors ${active ? 'bg-zinc-800 text-white font-medium' : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'}`}
-            >
-              {label}
-            </a>
-          );
-        })}
-      </nav>
+  <body class="h-screen flex flex-col min-h-screen overflow-hidden">
+    <header class="border-b border-zinc-800/60 bg-zinc-950/80 backdrop-blur sticky top-0 z-10 shrink-0">
+      <div class="px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3 sm:gap-6 w-full">
+        <a href="/" class="flex items-center gap-2 group shrink-0" transition:name="logo">
+          <img src="/icon.jpg" alt="JellyBridge" class="w-7 h-7 rounded-lg object-cover shadow" />
+          <span class="text-sm font-bold tracking-tight text-white hidden xs:inline sm:inline">JellyBridge</span>
+        </a>
+        <nav class="flex gap-1 flex-1 overflow-x-auto" aria-label="Principal">
+          {nav.map(({ href, label, icon }) => {
+            const active = current === href;
+            return (
+              <a
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                class={`text-sm px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap flex items-center gap-2 ${active ? 'bg-zinc-800 text-white font-medium' : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'}`}
+              >
+                <svg class="w-4 h-4 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon} />
+                {label}
+              </a>
+            );
+          })}
+        </nav>
+        {authEnabled && (
+          <button
+            data-logout
+            title="Cerrar sesión"
+            class="text-xs text-zinc-500 hover:text-zinc-200 border border-zinc-800 hover:border-zinc-600 rounded-lg px-3 py-1.5 transition-colors shrink-0 flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Salir
+          </button>
+        )}
+      </div>
+      {!authEnabled && (
+        <div class="bg-amber-950/40 border-t border-amber-900/40 px-4 sm:px-6 lg:px-8 py-2">
+          <p class="text-xs text-amber-300/90 w-full flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9.5V14"/><path d="M12 17h.01"/></svg>
+            <span>Sin autenticación — configura <code class="font-mono">AUTH_USERNAME</code> y <code class="font-mono">AUTH_PASSWORD</code> antes de exponer esta app a internet.
+            {current !== '/settings' && (
+              <a href="/settings" class="underline underline-offset-2 hover:text-amber-200 ml-1">Ver ajustes</a>
+            )}</span>
+          </p>
+        </div>
+      )}
     </header>
-    <main class="flex-1 p-6 overflow-auto max-w-2xl w-full mx-auto" transition:animate="fade">
+    <main class={`flex-1 min-h-0 w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-5 ${scroll ? 'overflow-y-auto' : 'overflow-y-auto lg:overflow-hidden'}`} transition:animate="fade">
       <slot />
     </main>
   </body>

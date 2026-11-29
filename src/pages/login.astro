@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import { getAuthConfig } from '../lib/auth';
+
+const cfg = getAuthConfig();
+const next = Astro.url.searchParams.get('next') || '/';
+const error = Astro.url.searchParams.get('error');
+---
+<!doctype html>
+<html lang="es" class="h-full bg-zinc-950 text-zinc-100 antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iniciar sesión — JellyBridge</title>
+    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+  </head>
+  <body class="h-full flex items-center justify-center p-6">
+    <main class="w-full max-w-sm flex flex-col gap-6">
+      <div class="flex flex-col items-center gap-3 text-center">
+        <img src="/icon.jpg" alt="JellyBridge" class="w-14 h-14 rounded-2xl object-cover shadow-lg" />
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">JellyBridge</h1>
+          <p class="text-sm text-zinc-500 mt-1">Inicia sesión para continuar</p>
+        </div>
+      </div>
+
+      {!cfg.enabled && (
+        <div class="text-sm px-4 py-3 rounded-xl border bg-amber-950/30 border-amber-900/50 text-amber-300">
+          Auth no configurado (falta <code class="font-mono">AUTH_PASSWORD</code>).
+          Cualquiera con acceso a la red puede entrar.
+        </div>
+      )}
+
+      {error && (
+        <div class="text-sm px-4 py-3 rounded-xl border bg-red-950/30 border-red-900/50 text-red-300">
+          {error === 'rate'
+            ? 'Demasiados intentos — espera unos minutos antes de reintentar.'
+            : 'Usuario o contraseña incorrectos.'}
+        </div>
+      )}
+
+      <form method="POST" action={`/api/auth/login?next=${encodeURIComponent(next)}`} class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Usuario</span>
+          <input
+            type="text"
+            name="username"
+            autocomplete="username"
+            required
+            value={cfg.username || 'admin'}
+            placeholder="admin"
+            class="bg-zinc-900 border border-zinc-800 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-colors"
+          />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Contraseña</span>
+          <input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            autofocus
+            placeholder="••••••••"
+            class="bg-zinc-900 border border-zinc-800 focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm focus:outline-none transition-colors"
+          />
+        </label>
+        <button
+          type="submit"
+          class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors mt-1"
+        >
+          Entrar
+        </button>
+        <p class="text-xs text-zinc-600 text-center">
+          Configura <code class="font-mono">AUTH_USERNAME</code> y <code class="font-mono">AUTH_PASSWORD</code> como variables de entorno.
+        </p>
+      </form>
+    </main>
+  </body>
+</html>

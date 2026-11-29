@@ -1,30 +1,32 @@
 services:
   jellybridge:
     build: .
+    image: jellybridge:latest
     container_name: jellybridge
     ports:
       - "4321:4321"
     volumes:
-      - /DATA/AppData/jellybridge:/app/data
-      - /mnt:/mnt
+      # Ajustes + logs persistentes
+      - ./data:/app/data
+      # Espacio temporal de descargas (opcional: usa tmpfs si prefieres no persistir)
+      - ./tmp:/tmp/jellybridge
+      # Monta aquí tus carpetas de medios y apúntalas desde Ajustes.
+      # Ejemplo: - /mnt/media:/media
+      - ./media:/media
     environment:
       - HOST=0.0.0.0
       - PORT=4321
+      # Autenticación (requerida antes de exponer a internet)
+      - AUTH_USERNAME=${AUTH_USERNAME:-admin}
+      - AUTH_PASSWORD=${AUTH_PASSWORD:-}
+      # Secreto para firmar sesiones. Genera uno: openssl rand -hex 32
+      - AUTH_SECRET=${AUTH_SECRET:-}
+      - DATA_DIR=/app/data
+      - TEMP_DIR=/tmp/jellybridge
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:4321/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     restart: unless-stopped
-
-x-casaos:
-  main: jellybridge
-  store_app_id: jellybridge
-  icon: https://raw.githubusercontent.com/carlos-burelo/jellybridge/refs/heads/main/icon.jpg
-  title:
-    en_us: JellyBridge
-  tagline:
-    en_us: MediaFire downloader — extracts archives, moves videos to your media folders
-  category: Utilities
-  scheme: http
-  index: /
-  port_map: "4321"
-  architectures:
-    - amd64
-    - arm64
-    - arm

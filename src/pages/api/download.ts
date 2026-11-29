@@ -1,7 +1,11 @@
 import type { APIRoute } from 'astro';
 import { startDownload } from '../../lib/pipeline';
+import { isRequestAuthenticated } from '../../lib/auth';
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!isRequestAuthenticated(request)) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+  }
   try {
     const { url, destinationId, provider = 'mediafire' } = await request.json();
     if (!url || !destinationId) {

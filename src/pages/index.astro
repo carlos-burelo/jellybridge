@@ -1,16 +1,101 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import DownloadForm from '../components/DownloadForm';
+import DownloadList from '../components/DownloadList';
 import { loadSettings } from '../lib/settings';
+import { getAllDownloads } from '../lib/store';
 
 const settings = loadSettings();
+const downloads = getAllDownloads();
+const authEnabled = Astro.locals.authEnabled ?? true;
+const hasDestinations = settings.destinations.length > 0;
+const active = downloads.filter((d) => ['pending', 'downloading', 'extracting', 'moving'].includes(d.status)).length;
 ---
-<Layout title="Descargar">
-  <div class="flex flex-col gap-6">
-    <div>
-      <h1 class="text-2xl font-bold">Nueva descarga</h1>
-      <p class="text-sm text-zinc-500 mt-1">Pega una URL de MediaFire y elige el destino.</p>
+<Layout title="Panel">
+  <div class="flex flex-col gap-4 h-full">
+    {!hasDestinations && (
+      <div class="rounded-2xl border border-blue-900/40 bg-blue-950/20 px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-blue-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-5l-2 3h-6l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>
+        </div>
+        <div class="flex-1">
+          <p class="text-sm font-semibold text-blue-200">Empieza creando un destino</p>
+          <p class="text-sm text-zinc-400 mt-0.5">Sin destinos no puedes descargar. Tarda menos de un minuto: nombre + carpeta.</p>
+        </div>
+        <a href="/settings" class="bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-xl px-4 py-2 transition-colors shrink-0 text-center">
+          Crear destino
+        </a>
+      </div>
+    )}
+
+    <div class="grid gap-4 lg:gap-5 lg:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[340px_minmax(0,1fr)_300px] lg:flex-1 lg:min-h-0 items-start">
+      {/* Columna 1: nueva descarga */}
+      <section class="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 flex flex-col gap-4 lg:sticky lg:top-0 shrink-0">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-200">Nueva descarga</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">MediaFire y MegaUp · se extrae o se mueve solo</p>
+        </div>
+        <DownloadForm client:load destinations={settings.destinations} />
+      </section>
+
+      {/* Columna 2: actividad con scroll propio */}
+      <section id="descargas" class="flex flex-col gap-3 min-w-0 lg:min-h-0 lg:h-full scroll-mt-20">
+        <h2 class="text-sm font-semibold text-zinc-200 shrink-0">Actividad</h2>
+        <div class="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:pb-2">
+          <DownloadList client:only="react" initial={downloads} />
+        </div>
+      </section>
+
+      {/* Columna 3: estado + destinos (pantallas anchas) */}
+      <aside class="hidden 2xl:flex flex-col gap-4 lg:sticky lg:top-0 min-w-0">
+        <section class="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 flex flex-col gap-3">
+          <h2 class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Estado</h2>
+          <div class="flex items-center gap-2 text-sm">
+            <span class={`w-2 h-2 rounded-full shrink-0 ${authEnabled ? 'bg-green-400' : 'bg-amber-400'}`} aria-hidden="true" />
+            <span class="text-zinc-300">{authEnabled ? 'Protegido con contraseña' : 'Sin autenticación'}</span>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <span class={`w-2 h-2 rounded-full shrink-0 ${active > 0 ? 'bg-blue-400 animate-pulse' : 'bg-zinc-600'}`} aria-hidden="true" />
+            <span class="text-zinc-300">{active > 0 ? `${active} descarga${active === 1 ? '' : 's'} en curso` : 'Sin actividad'}</span>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 flex flex-col gap-3 min-w-0">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Destinos</h2>
+            <a href="/settings" class="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">Gestionar</a>
+          </div>
+          {settings.destinations.length === 0 ? (
+            <p class="text-xs text-zinc-600">Aún no hay destinos.</p>
+          ) : (
+            <ul class="flex flex-col gap-2">
+              {settings.destinations.map((d) => (
+                <li class="flex items-start gap-2.5 min-w-0">
+                  <span class="mt-0.5 text-zinc-500 shrink-0">
+                    {d.kind === 'movies' ? (
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2.5 9H7M2.5 15H7M17 9h4.5M17 15h4.5"/></svg>
+                    ) : d.kind === 'series' ? (
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12.5" rx="2"/><path d="m8.5 20.5 3.5-2 3.5 2"/></svg>
+                    ) : (
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg>
+                    )}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm text-zinc-200 truncate">{d.name}</p>
+                    <p class="text-[11px] text-zinc-500 font-mono truncate" title={d.path}>{d.path}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section class="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 flex flex-col gap-2">
+          <h2 class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Atajos</h2>
+          <a href="/logs" class="text-sm text-zinc-400 hover:text-zinc-200 transition-colors">Ver logs de diagnóstico</a>
+          <a href="/settings" class="text-sm text-zinc-400 hover:text-zinc-200 transition-colors">Contraseñas y carpetas</a>
+        </section>
+      </aside>
     </div>
-    <DownloadForm client:load destinations={settings.destinations} />
   </div>
 </Layout>

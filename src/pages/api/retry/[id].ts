@@ -1,7 +1,11 @@
 import type { APIRoute } from 'astro';
 import { retryDownload } from '../../../lib/pipeline';
+import { isRequestAuthenticated } from '../../../lib/auth';
 
-export const POST: APIRoute = async ({ params }) => {
+export const POST: APIRoute = async ({ params, request }) => {
+  if (!isRequestAuthenticated(request)) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+  }
   try {
     await retryDownload(params.id!);
     return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });

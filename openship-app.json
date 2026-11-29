@@ -1,0 +1,108 @@
+{
+  "$schema": "https://openship.io/app.schema.json",
+  "available": true,
+  "id": "jellybridge",
+  "name": "JellyBridge",
+  "description": "Download from file hosting sites, auto-extract archives and organize movies & shows for Jellyfin.",
+  "kind": "template",
+  "logo": "jellybridge",
+  "category": "other",
+  "tags": ["media", "jellyfin", "downloader", "automation"],
+  "framework": "docker-compose",
+  "repository": "https://github.com/carlos-burelo/jellybridge",
+  "services": [
+    {
+      "name": "jellybridge",
+      "image": "ghcr.io/carlos-burelo/jellybridge:latest",
+      "ports": ["4321:4321"],
+      "exposedPort": 4321,
+      "exposed": true,
+      "volumes": ["jellybridge-data:/app/data", "jellybridge-tmp:/tmp/jellybridge", "jellybridge-media:/media"],
+      "environment": {
+        "HOST": "0.0.0.0",
+        "PORT": "4321",
+        "DATA_DIR": "/app/data",
+        "TEMP_DIR": "/tmp/jellybridge"
+      },
+      "secretEnv": ["AUTH_PASSWORD", "AUTH_SECRET"],
+      "restart": "unless-stopped",
+      "healthcheck": {
+        "test": ["CMD", "bun", "-e", "fetch('http://127.0.0.1:4321/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"],
+        "interval": "30s",
+        "timeout": "5s",
+        "retries": 3,
+        "startPeriod": "20s"
+      }
+    }
+  ],
+  "configFields": [
+    {
+      "key": "AUTH_PASSWORD",
+      "service": "jellybridge",
+      "label": "Contraseña",
+      "help": "Contraseña de acceso — se genera una segura automáticamente",
+      "generate": "secret",
+      "secret": true,
+      "required": true
+    },
+    {
+      "key": "AUTH_SECRET",
+      "service": "jellybridge",
+      "label": "Secreto de sesión",
+      "help": "Firma las cookies de sesión — se genera solo",
+      "generate": "secret",
+      "secret": true
+    }
+  ],
+  "settings": [
+    {
+      "id": "access",
+      "label": "Acceso",
+      "description": "Credenciales para entrar a la web de JellyBridge.",
+      "fields": [
+        {
+          "key": "AUTH_USERNAME",
+          "service": "jellybridge",
+          "label": "Usuario",
+          "type": "text",
+          "default": "admin",
+          "installStep": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "jellyfin",
+      "label": "Jellyfin (opcional)",
+      "description": "Si lo configuras, cada descarga completada dispara un escaneo de bibliotecas.",
+      "fields": [
+        {
+          "key": "JELLYFIN_URL",
+          "service": "jellybridge",
+          "label": "URL de Jellyfin",
+          "type": "text",
+          "placeholder": "http://jellyfin:8096",
+          "help": "URL interna del servidor Jellyfin, ej: http://jellyfin:8096",
+          "installStep": true
+        },
+        {
+          "key": "JELLYFIN_API_KEY",
+          "service": "jellybridge",
+          "label": "API key de Jellyfin",
+          "type": "password",
+          "secret": true,
+          "help": "Se crea en Jellyfin → Panel → API Keys",
+          "installStep": true
+        }
+      ]
+    }
+  ],
+  "endpoints": [{ "service": "jellybridge", "port": 4321, "label": "JellyBridge", "kind": "http" }],
+  "connection": {
+    "outputs": [
+      { "id": "url", "label": "URL", "source": "publicUrl:jellybridge", "kind": "url" },
+      { "id": "username", "label": "Usuario", "source": "env:jellybridge:AUTH_USERNAME" },
+      { "id": "password", "label": "Contraseña", "source": "env:jellybridge:AUTH_PASSWORD", "secret": true }
+    ]
+  }
+}

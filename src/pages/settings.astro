@@ -5,12 +5,8 @@ import { loadSettings } from '../lib/settings';
 
 const settings = loadSettings();
 ---
-<Layout title="Ajustes">
-  <div class="flex flex-col gap-6">
-    <div>
-      <h1 class="text-2xl font-bold">Ajustes</h1>
-      <p class="text-sm text-zinc-500 mt-1">Contraseñas y carpetas destino.</p>
-    </div>
+<Layout title="Ajustes" scroll>
+  <div className="flex flex-col max-w-6xl mx-auto">
     <SettingsForm client:load initial={settings} />
   </div>
 </Layout>

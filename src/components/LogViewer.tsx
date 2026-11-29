@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
-type LogCategory = 'system' | 'mediafire' | 'download' | 'extract' | 'move' | 'sse';
+type LogCategory = 'system' | 'mediafire' | 'megaup' | 'download' | 'extract' | 'move' | 'sse' | 'auth';
 
 interface LogEntry {
   id: string;
@@ -29,14 +29,16 @@ const LEVEL_BG: Record<LogLevel, string> = {
 const CATEGORY_STYLE: Record<LogCategory, string> = {
   system:    'text-zinc-400',
   mediafire: 'text-purple-400',
+  megaup:    'text-fuchsia-400',
   download:  'text-blue-400',
   extract:   'text-amber-400',
   move:      'text-green-400',
+  auth:      'text-orange-400',
   sse:       'text-zinc-500',
 };
 
 const ALL_LEVELS: LogLevel[] = ['info', 'warn', 'error', 'debug'];
-const ALL_CATEGORIES: LogCategory[] = ['system', 'mediafire', 'download', 'extract', 'move', 'sse'];
+const ALL_CATEGORIES: LogCategory[] = ['system', 'mediafire', 'megaup', 'download', 'extract', 'move', 'auth', 'sse'];
 
 function fmt(ts: number) {
   return new Date(ts).toLocaleTimeString('es', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -160,7 +162,20 @@ export default function LogViewer({ initial }: { initial: LogEntry[] }) {
               <span className={`font-bold shrink-0 w-10 ${LEVEL_STYLE[e.level]}`}>{e.level.toUpperCase().slice(0,4)}</span>
               <span className={`shrink-0 w-20 ${CATEGORY_STYLE[e.category]}`}>{e.category}</span>
               <span className="text-zinc-200 truncate">{e.message}</span>
-              {e.detail && <span className="ml-auto text-zinc-600 shrink-0">{expanded.has(e.id) ? '▲' : '▼'}</span>}
+              {e.detail && (
+                <svg
+                  className={`w-3 h-3 ml-auto text-zinc-600 shrink-0 transition-transform ${expanded.has(e.id) ? 'rotate-180' : ''}`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              )}
             </div>
             {e.detail && expanded.has(e.id) && (
               <pre className="mt-1 ml-32 text-zinc-400 whitespace-pre-wrap break-all text-[10px] leading-relaxed">
