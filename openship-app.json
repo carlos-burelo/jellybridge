@@ -10,6 +10,14 @@
   "tags": ["media", "jellyfin", "downloader", "automation"],
   "framework": "docker-compose",
   "repository": "https://github.com/carlos-burelo/jellybridge",
+  "marketplace": {
+    "features": [
+      { "title": "Auto-organizes for Jellyfin", "description": "Detects movies vs shows and files each download into its own library subfolder." },
+      { "title": "Parallel segmented downloads", "description": "Multi-connection Range downloads with live MB/s and ETA, automatic single-stream fallback." },
+      { "title": "Archive extraction", "description": "Unzips zip/rar/7z with a password list, keeps temp files for retry without re-downloading." },
+      { "title": "Private by default", "description": "Login with env-var credentials, brute-force rate limiting and encrypted sessions." }
+    ]
+  },
   "services": [
     {
       "name": "jellybridge",
