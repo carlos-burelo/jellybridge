@@ -5,7 +5,7 @@
   "name": "JellyBridge",
   "description": "Download from file hosting sites, auto-extract archives and organize movies & shows for Jellyfin.",
   "kind": "template",
-  "logo": "jellybridge",
+  "logo": "jellyfin",
   "category": "other",
   "tags": ["media", "jellyfin", "downloader", "automation"],
   "framework": "docker-compose",
