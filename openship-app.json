@@ -21,7 +21,7 @@
   "services": [
     {
       "name": "jellybridge",
-      "image": "ghcr.io/carlos-burelo/jellybridge:latest",
+      "image": "ghcr.io/carlos-burelo/jellybridge:0.1.0",
       "ports": ["4321:4321"],
       "exposedPort": 4321,
       "exposed": true,
