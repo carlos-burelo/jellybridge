@@ -28,7 +28,7 @@ const current = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="JellyBridge — descarga, extrae y organiza tus archivos automáticamente" />
     <title>{title} — JellyBridge</title>
-    <link rel="icon" type="image/jpeg" href="/icon.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <ClientRouter />
     <script>
       // Logout sin recargar lógica duplicada
@@ -45,7 +45,7 @@ const current = Astro.url.pathname;
     <header class="border-b border-zinc-800/60 bg-zinc-950/80 backdrop-blur sticky top-0 z-10 shrink-0">
       <div class="px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-3 sm:gap-6 w-full">
         <a href="/" class="flex items-center gap-2 group shrink-0" transition:name="logo">
-          <img src="/icon.jpg" alt="JellyBridge" class="w-7 h-7 rounded-lg object-cover shadow" />
+          <img src="/icon.svg" alt="JellyBridge" class="w-7 h-7 rounded-lg object-cover shadow" />
           <span class="text-sm font-bold tracking-tight text-white hidden xs:inline sm:inline">JellyBridge</span>
         </a>
         <nav class="flex gap-1 flex-1 overflow-x-auto" aria-label="Principal">

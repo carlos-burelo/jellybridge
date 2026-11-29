@@ -2,7 +2,7 @@ import type { MiddlewareHandler } from 'astro';
 import { isAuthEnabled, isRequestAuthenticated } from './lib/auth';
 
 // Rutas públicas: login, health (para healthchecks de Openship/Docker) y assets.
-const PUBLIC_PREFIXES = ['/login', '/api/auth/login', '/api/health', '/favicon', '/icon.jpg'];
+const PUBLIC_PREFIXES = ['/login', '/api/auth/login', '/api/health', '/favicon', '/icon.svg', '/icon.jpg'];
 
 function isPublic(pathname: string): boolean {
   if (pathname === '/favicon.ico') return true;

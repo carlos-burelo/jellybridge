@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254">
+<defs>
+  <linearGradient id="icon-gradient" x1="300" y1="350" x2="900" y2="850" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#a33cf4"/>
+    <stop offset="0.36" stop-color="#8b4cf4"/>
+    <stop offset="0.67" stop-color="#398ef2"/>
+    <stop offset="1" stop-color="#00c4df"/>
+  </linearGradient>
+  <linearGradient id="glyph-gradient" x1="610" y1="445" x2="650" y2="670" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="1" stop-color="#c9c2f6"/>
+  </linearGradient>
+</defs>
+<rect width="1254" height="1254" rx="250" fill="#080b1b"/>
+<path d="M 635 234 L 618 234 L 601 238 L 577 249 L 553 265 L 534 280 L 500 314 L 454 372 L 409 443 L 379 501 L 368 526 L 350 573 L 341 602 L 333 635 L 329 665 L 330 700 L 337 723 L 351 743 L 369 756 L 391 763 L 408 763 L 423 759 L 439 751 L 448 749 L 463 749 L 479 753 L 494 762 L 507 766 L 504 831 L 498 851 L 492 863 L 478 880 L 463 891 L 449 898 L 430 904 L 424 910 L 420 918 L 420 929 L 423 936 L 428 942 L 436 946 L 450 946 L 460 943 L 489 929 L 515 907 L 529 888 L 540 865 L 547 836 L 547 756 L 555 751 L 564 749 L 578 749 L 590 752 L 605 762 L 604 959 L 610 969 L 616 973 L 625 975 L 635 973 L 641 969 L 647 957 L 647 779 L 645 763 L 649 759 L 664 751 L 675 749 L 687 749 L 697 751 L 705 755 L 704 823 L 706 840 L 714 869 L 724 889 L 740 910 L 766 931 L 792 943 L 802 946 L 815 946 L 822 943 L 828 937 L 832 927 L 831 916 L 827 909 L 818 902 L 800 897 L 784 888 L 766 871 L 758 859 L 751 842 L 748 829 L 746 766 L 778 751 L 789 749 L 813 751 L 832 760 L 845 763 L 865 762 L 885 755 L 899 745 L 912 729 L 921 708 L 924 688 L 924 665 L 921 640 L 913 604 L 901 565 L 876 503 L 854 459 L 823 406 L 771 334 L 745 305 L 721 282 L 703 267 L 676 249 L 652 238 Z M 592 351 L 606 343 L 619 339 L 639 340 L 661 351 L 676 363 L 711 400 L 752 458 L 774 496 L 798 544 L 816 588 L 827 624 L 831 650 L 828 671 L 821 683 L 807 696 L 783 706 L 753 711 L 721 709 L 692 702 L 672 702 L 637 711 L 616 711 L 582 702 L 560 702 L 527 710 L 501 711 L 479 708 L 455 700 L 440 690 L 430 679 L 423 659 L 424 639 L 427 624 L 443 576 L 463 530 L 499 464 L 531 416 L 556 385 L 573 367 Z" fill="url(#icon-gradient)" fill-rule="evenodd"/>
+<g fill="none" stroke="url(#glyph-gradient)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M625 466 V565 M576 552 L625 600 L675 552"/>
+  <path d="M532 626 V632 Q532 657 558 657 H692 Q718 657 718 632 V626"/>
+</g>
+</svg>

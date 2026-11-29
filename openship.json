@@ -1,4 +1,8 @@
 {
   "$schema": "https://openship.io/openship.schema.json",
-  "composePath": "docker-compose.yml"
+  "composePath": "docker-compose.yml",
+  "display": {
+    "name": "JellyBridge",
+    "logo": "public/icon.svg"
+  }
 }
